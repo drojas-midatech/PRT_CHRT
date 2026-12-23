@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info:
+  title: Midatech Distribución de Líneas
+  version: 1.0.0
+  description: Asigna la línea instrumental; Caja mantiene la atención y el ticket.
+servers:
+  - url: http://localhost:3000
+security:
+  - ApiKey: []
+paths:
+  /health:
+    get:
+      security: []
+      responses: { '200': { description: Servicio disponible } }
+  /api/v1/asignaciones:
+    post:
+      summary: Solicita o recupera la línea para una atención de Caja
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [idAtencion], properties: { idAtencion: { type: integer, example: 12501 } } }
+      responses:
+        '201': { description: Nueva asignación o cancelación por atención no instrumental }
+        '200': { description: Reintento idempotente }
+        '404': { description: Atención inexistente }
+        '422': { description: Datos PNL ausentes o contradictorios }
+  /api/v1/asignaciones/{id}:
+    get:
+      summary: Recupera el destino persistido para reimpresión
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Asignación }, '404': { description: No encontrada } }
+  /api/v1/lineas:
+    get:
+      summary: Consulta habilitación y carga total
+      responses: { '200': { description: Líneas } }
+  /api/v1/lineas/{numero}:
+    patch:
+      summary: Habilita o deshabilita una línea
+      security: [{ AdminApiKey: [] }]
+      parameters: [{ in: path, name: numero, required: true, schema: { type: integer, minimum: 1, maximum: 4 } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [activa, motivo], properties: { activa: { type: boolean }, motivo: { type: string } } }
+      responses: { '200': { description: Estado cambiado }, '403': { description: Sin permiso } }
+  /api/v1/lineas/{numero}/cola:
+    get:
+      summary: Consulta cola paginada y carga independiente de la página
+      parameters:
+        - { in: path, name: numero, required: true, schema: { type: integer } }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: pageSize, schema: { type: integer, default: 10, maximum: 100 } }
+      responses: { '200': { description: Cola } }
+  /api/v1/integraciones/eurosystem/salidas:
+    post:
+      summary: Registra una salida efectiva desde EUROSYSTEM
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [eventoId, asignacionId, lineaEfectiva, fechaSalida], properties: { eventoId: { type: string }, asignacionId: { type: integer }, lineaEfectiva: { type: integer }, fechaSalida: { type: string, format: date-time }, datos: { type: object } } }
+      responses: { '201': { description: Evento recibido }, '200': { description: Reintento idéntico }, '409': { description: Evento contradictorio } }
+  /api/v1/asignaciones/{id}/salidas:
+    get:
+      summary: Lista todas las salidas recibidas de una asignación
+      parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Historial de eventos } }
+components:
+  securitySchemes:
+    ApiKey: { type: apiKey, in: header, name: x-api-key }
+    AdminApiKey: { type: apiKey, in: header, name: x-api-key }

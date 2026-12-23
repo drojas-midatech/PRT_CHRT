@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de distribución</title>
+<style>body{font-family:system-ui;margin:0;background:#f4f6f8;color:#18212b}main{max-width:1100px;margin:auto;padding:24px}button,input{padding:8px;margin:3px}#lines{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.line{background:#fff;border:2px solid #cad3dc;border-radius:10px;padding:12px;min-height:160px}.disabled{opacity:.55}.vehicle{display:inline-block;border-radius:7px;padding:5px 7px;margin:3px;background:#dceeff}.vehicle.x4{background:#ffe2a8}.metrics{display:flex;gap:16px;margin:12px 0;font-weight:600}</style>
+</head>
+<body><main><h1>Simulador aislado de distribución</h1>
+<p>Los datos viven solo en esta página; no se escriben PNL ni las tablas ds_ reales.</p>
+<section><label>Semilla <input id="seed" type="number" value="1"></label><label>% 4x4 <input id="ratio" type="number" min="0" max="100" value="25"></label><button id="start">Reiniciar</button><button id="add">Entrada</button><button id="auto">Iniciar automático</button><button id="step">Avanzar evento</button></section>
+<div class="metrics"><span id="total">Vehículos: 0</span><span id="assigned">Asignados: 0</span><span id="released">Liberados: 0</span></div><section id="lines"></section></main>
+<script>
+let state={seed:1,nextId:1,paused:true,vehicles:[],active:[true,true,true,true],timer:null};
+const rng=()=>{state.seed=(1664525*state.seed+1013904223)>>>0;return state.seed/4294967296};
+function choose(is4x4){const c=state.active.map((active,i)=>({number:i+1,active,load:state.vehicles.filter(v=>!v.released&&v.line===i+1).length,lastAssigned:0})).filter(l=>l.active&&(is4x4?l.number===4:l.number<=3));c.sort((a,b)=>a.load-b.load||a.lastAssigned-b.lastAssigned||a.number-b.number);return c[0]||null}
+function add(force){const x4=force===undefined?rng()<Number(document.querySelector('#ratio').value)/100:force;const l=choose(x4);state.vehicles.push({id:state.nextId++,x4,line:l?l.number:null,released:false});render()}
+function release(id){const v=state.vehicles.find(v=>v.id===id);if(v)v.released=true;render()}
+function render(){document.querySelector('#lines').innerHTML=state.active.map((on,i)=>'<article class="line '+(on?'':'disabled')+'"><h2>Línea '+(i+1)+' '+(on?'habilitada':'deshabilitada')+'</h2><div>'+(state.vehicles.filter(v=>!v.released&&v.line===i+1).map(v=>'<span class="vehicle '+(v.x4?'x4':'')+'">'+(v.x4?'4x4':'Común')+' #'+v.id+' <button onclick="release('+v.id+')">Salida</button></span>').join('')||'<em>Sin cola</em>')+'</div></article>').join('');document.querySelector('#total').textContent='Vehículos: '+state.vehicles.length;document.querySelector('#assigned').textContent='Asignados: '+state.vehicles.filter(v=>!v.released&&v.line).length;document.querySelector('#released').textContent='Liberados: '+state.vehicles.filter(v=>v.released).length}
+document.querySelector('#start').onclick=()=>{state={seed:Number(document.querySelector('#seed').value)||1,nextId:1,paused:true,vehicles:[],active:[true,true,true,true],timer:null};render()};document.querySelector('#add').onclick=()=>add();document.querySelector('#step').onclick=()=>add();document.querySelector('#auto').onclick=()=>{state.paused=!state.paused;document.querySelector('#auto').textContent=state.paused?'Iniciar automático':'Pausar';if(!state.paused)state.timer=setInterval(()=>add(),800);else clearInterval(state.timer)};render();
+</script></body></html>
