@@ -26,7 +26,7 @@ El script database/003_control_schema.sql contiene ds_lineas_atencion (la_), ds_
 
 ### Distribución y consistencia
 
-Para instrumental: candidatos {4} si es 4x4; para otras tracciones, {1,2,3} cuando exista al menos una línea común habilitada y, como respaldo, {4} cuando ninguna línea común esté habilitada. Filtrar habilitadas; seleccionar carga mínima, última asignación más antigua, número menor. Carga = asignaciones en estado asignada, aún no liberadas ni canceladas. Una línea disponible significa habilitada para recibir cola, no necesariamente vacía, manteniendo la prioridad funcional de la línea 4 para 4x4.
+Para instrumental: candidatos {4} si es 4x4; para otras tracciones, {1,2,3,4}. Filtrar habilitadas; seleccionar carga mínima, última asignación más antigua, número menor. Carga = asignaciones en estado asignada, aún no liberadas ni canceladas. Una línea disponible significa habilitada para recibir cola, no necesariamente vacía. Así, la línea 4 es obligatoria para 4x4, pero también puede recibir 4x2 u otras tracciones.
 
 MySQL InnoDB: bloquear las cuatro filas de líneas en orden de ID en cada transacción de reparto o liberación; consultar de nuevo referencia única y cargas bajo bloqueo; guardar asignación y auditoría atómicamente. No confiar solo en contadores del cliente. La misma atención no genera nueva asignación al reimprimir. Una línea cerrada conserva asignaciones anteriores. Reapertura atiende solicitudes pendientes compatibles por antigüedad.
 

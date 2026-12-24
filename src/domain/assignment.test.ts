@@ -13,7 +13,7 @@ describe('chooseLine', () => {
   it('balancea comunes y desempata por antigüedad y número', () => {
     expect(chooseLine([base(1, 1, true, 8), base(2, 1, true, 4), base(3, 1, true, 4)], false)?.number).toBe(2);
   });
-  it('usa la línea 4 para un común cuando no hay líneas 1-3 habilitadas', () => {
-    expect(chooseLine([base(1, 0, false), base(4, 8, true)], false)?.number).toBe(4);
+  it('permite que un común use la línea 4 y balancea entre las cuatro', () => {
+    expect(chooseLine([base(1, 5), base(2, 5), base(3, 5), base(4, 0)], false)?.number).toBe(4);
   });
 });

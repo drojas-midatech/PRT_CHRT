@@ -7,15 +7,15 @@ Asignar líneas instrumentales compatibles a atenciones existentes y mantener su
 ## ADDED Requirements
 
 ### Requirement: Compatibilidad instrumental
-El sistema SHALL asignar 4x4 a línea 4. Los vehículos 4x2 u otras tracciones SHALL distribuirse uniformemente entre las líneas 1, 2 y 3 habilitadas; si ninguna de ellas está habilitada, SHALL permitir que la línea 4 reciba esos vehículos como respaldo. La línea 4 conserva prioridad funcional para los 4x4.
+El sistema SHALL asignar 4x4 exclusivamente a línea 4. Los vehículos 4x2 u otras tracciones SHALL poder utilizar cualquiera de las líneas 1 a 4 habilitadas y distribuirse uniformemente por carga; la línea 4 también recibe esos vehículos.
 
 #### Scenario: Vehículo 4x4
 - **WHEN** la atención corresponde a un 4x4 y la línea 4 está habilitada
 - **THEN** se devuelve línea 4 independientemente de la carga de las demás
 
-#### Scenario: Vehículo no 4x4 sin líneas comunes
-- **WHEN** la atención no corresponde a un 4x4 y las líneas 1, 2 y 3 están deshabilitadas
-- **THEN** se devuelve línea 4 si está habilitada
+#### Scenario: Vehículo no 4x4 en línea 4
+- **WHEN** la atención no corresponde a un 4x4 y la línea 4 tiene la menor carga
+- **THEN** se devuelve línea 4
 
 ### Requirement: Balance de carga
 El sistema SHALL elegir la línea compatible de menor carga pendiente, desempatar por última asignación más antigua y luego menor número. SHALL serializar decisiones simultáneas y guardar referencia única por atención.
