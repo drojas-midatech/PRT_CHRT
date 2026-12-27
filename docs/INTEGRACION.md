@@ -27,6 +27,25 @@ GRANT SELECT, INSERT, UPDATE ON midatech_chrt_dist.ds_eventos_control TO 'midate
 4. Comprobar `GET /health`, `GET /api/v1/lineas` y `GET /simulador`.
 5. Configurar Caja para llamar `POST /api/v1/asignaciones` y colocar `lineaNumero` en su ticket existente. Dist nunca imprime el ticket.
 
+## Flujo operativo de salida
+
+El operador de Evaluación cierra la etapa de revisión llamando al endpoint de salida. Debe enviar el `ID_ATENCION` de PNL, la línea por la que efectivamente salió el vehículo y la fecha/hora:
+
+```http
+POST /api/v1/integraciones/sw-maquinaria/salidas
+Content-Type: application/json
+x-api-key: <DIST_API_KEY>
+
+{
+  "idAtencion": 12501,
+  "lineaEfectiva": 4,
+  "fechaSalida": "2026-12-23T15:30:00-03:00",
+  "eventoId": "eval-12501-202612231530"
+}
+```
+
+`eventoId` es opcional. Si se omite, la API genera una referencia determinista. Una repetición idéntica devuelve `200`; el mismo evento con datos diferentes devuelve `409`. La API no cierra la revisión completa ni sustituye la decisión del operador de Evaluación.
+
 ## Desactivación segura
 
 Detener las llamadas nuevas de Caja, conservar las filas de asignación y permitir que SW-MAQUINARIA publique las salidas pendientes. No borrar las tablas. Para volver a activar, restablecer las credenciales y llamar `PATCH /api/v1/lineas/{numero}` con motivo; los pendientes compatibles se reanudan por antigüedad.

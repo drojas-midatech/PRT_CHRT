@@ -17,7 +17,7 @@ Los eventos SW-MAQUINARIA permiten liberar carga una sola vez y consultar línea
 ## Pasos del proyecto
 
 1. PNL: leer `ID_ATENCION`, sus detalles y resolver tracción desde `prt_vehiculo` o `prt_vehiculo_civ`.
-2. Distribución: asignar 4x4 a línea 4 y vehículos comunes a la menor carga entre líneas 1, 2 y 3.
+2. Distribución: asignar 4x4 exclusivamente a línea 4 y vehículos 4x2/otros a la menor carga entre las líneas 1, 2, 3 y 4.
 3. Persistencia: guardar asignación, estado, habilitación, carga y auditoría en las cuatro tablas `ds_`.
 4. Caja: devolver `lineaNumero` para que el sistema existente lo imprima en el ticket.
 5. SW-MAQUINARIA: recibir salidas, liberar carga una vez y conservar la línea efectiva.
