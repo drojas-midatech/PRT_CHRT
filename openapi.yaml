@@ -53,9 +53,9 @@ paths:
         - { in: query, name: page, schema: { type: integer, default: 1 } }
         - { in: query, name: pageSize, schema: { type: integer, default: 10, maximum: 100 } }
       responses: { '200': { description: Cola } }
-  /api/v1/integraciones/eurosystem/salidas:
+  /api/v1/integraciones/sw-maquinaria/salidas:
     post:
-      summary: Registra una salida efectiva desde EUROSYSTEM
+      summary: Registra una salida efectiva desde SW-MAQUINARIA
       requestBody:
         required: true
         content:

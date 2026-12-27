@@ -60,7 +60,7 @@ La API SHALL autenticar llamadas y ofrecer consulta de líneas y carga. Las modi
 - **THEN** se devuelve 403 sin cambiar la línea
 
 ### Requirement: Eventos de salida
-La API SHALL recibir y consultar múltiples eventos EUROSYSTEM por asignación, con origen, identificador único de evento, línea efectiva y fecha. SHALL deduplicar reintentos idénticos y devolver 409 ante contenido contradictorio del mismo evento.
+La API SHALL recibir y consultar múltiples eventos SW-MAQUINARIA por asignación, con origen, identificador único de evento, línea efectiva y fecha. SHALL deduplicar reintentos idénticos y devolver 409 ante contenido contradictorio del mismo evento.
 
 #### Scenario: Dos líneas efectivas
 - **WHEN** llegan eventos distintos de dos líneas para la misma atención

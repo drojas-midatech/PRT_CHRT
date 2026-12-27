@@ -14,10 +14,10 @@
 - [x] 2.3 Implementar habilitación administrativa, colas paginadas y carga total por línea con auditoría; verificar permisos, conteo independiente de paginación, cola conservada al deshabilitar y reapertura con pendientes. Implementado en PATCH/GET de líneas y ds_eventos_control.
 - [x] 2.4 Publicar contrato OpenAPI y ejemplo de integración para el ticket existente; verificar respuesta lineaNumero y recuperación de asignación, sin generar tickets desde dist. Publicado openapi.yaml y documentación de Caja.
 
-## 3. Salidas EUROSYSTEM
+## 3. Salidas SW-MAQUINARIA
 
 - [ ] 3.1 Confirmar formato y correlación del evento instrumental con el proveedor; entregar mapeo de atención/asignación y ejemplo anonimizado.
-- [x] 3.2 Implementar recepción y consulta de múltiples eventos; verificar reintentos, contenido contradictorio y varias líneas por atención. Implementado con deduplicación por EUROSYSTEM/eventoId y 409 contradictorio.
+- [x] 3.2 Implementar recepción y consulta de múltiples eventos; verificar reintentos, contenido contradictorio y varias líneas por atención. Implementado con deduplicación por SW-MAQUINARIA/eventoId y 409 contradictorio.
 - [x] 3.3 Implementar liberación y conciliación de carga con auditoría; verificar liberación única y protección de asignaciones ajenas sin cierre de revisión. La carga solo se libera si la línea efectiva coincide con la asignación; el historial conserva otras líneas.
 
 ## 4. Simulador

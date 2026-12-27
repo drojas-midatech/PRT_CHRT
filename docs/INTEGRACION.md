@@ -29,8 +29,8 @@ GRANT SELECT, INSERT, UPDATE ON midatech_chrt_dist.ds_eventos_control TO 'midate
 
 ## Desactivación segura
 
-Detener las llamadas nuevas de Caja, conservar las filas de asignación y permitir que EUROSYSTEM publique las salidas pendientes. No borrar las tablas. Para volver a activar, restablecer las credenciales y llamar `PATCH /api/v1/lineas/{numero}` con motivo; los pendientes compatibles se reanudan por antigüedad.
+Detener las llamadas nuevas de Caja, conservar las filas de asignación y permitir que SW-MAQUINARIA publique las salidas pendientes. No borrar las tablas. Para volver a activar, restablecer las credenciales y llamar `PATCH /api/v1/lineas/{numero}` con motivo; los pendientes compatibles se reanudan por antigüedad.
 
-## EUROSYSTEM: contrato pendiente de confirmación
+## SW-MAQUINARIA: contrato pendiente de confirmación
 
 El adaptador implementado acepta provisionalmente `{eventoId, asignacionId, lineaEfectiva, fechaSalida, datos}`. La correlación confiable debe ser el identificador de asignación entregado por Caja, no patente ni solo número de línea. Antes de producción, el proveedor debe confirmar el nombre del campo de evento, zona horaria, formato de fecha y cómo marca la salida de la etapa instrumental. Un evento repetido idéntico devuelve 200; el mismo `eventoId` con contenido distinto devuelve 409. Los eventos de otras líneas se conservan y no liberan la carga asignada a otra línea.

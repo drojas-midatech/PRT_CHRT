@@ -30,9 +30,9 @@ Para instrumental: candidatos {4} si es 4x4; para otras tracciones, {1,2,3,4}. F
 
 MySQL InnoDB: bloquear las cuatro filas de líneas en orden de ID en cada transacción de reparto o liberación; consultar de nuevo referencia única y cargas bajo bloqueo; guardar asignación y auditoría atómicamente. No confiar solo en contadores del cliente. La misma atención no genera nueva asignación al reimprimir. Una línea cerrada conserva asignaciones anteriores. Reapertura atiende solicitudes pendientes compatibles por antigüedad.
 
-### EUROSYSTEM
+### SW-MAQUINARIA
 
-POST /api/v1/integraciones/eurosystem/salidas recibe eventoId, asignacionId, lineaEfectiva y fechaSalida. Deduplicar por origen autenticado y eventoId. Se permiten varios eventos por asignación porque el vehículo puede pasar por otras líneas. Un evento coincidente con la asignación instrumental puede liberar esa carga una sola vez; otros eventos se conservan sin liberar ocupaciones ajenas. Una discrepancia exige conciliación operativa antes de liberar la asignación. No cerrar una revisión desde esta API.
+POST /api/v1/integraciones/sw-maquinaria/salidas recibe eventoId, asignacionId, lineaEfectiva y fechaSalida. Deduplicar por origen autenticado y eventoId. Se permiten varios eventos por asignación porque el vehículo puede pasar por otras líneas. Un evento coincidente con la asignación instrumental puede liberar esa carga una sola vez; otros eventos se conservan sin liberar ocupaciones ajenas. Una discrepancia exige conciliación operativa antes de liberar la asignación. No cerrar una revisión desde esta API.
 
 GET /api/v1/asignaciones/{id}/salidas devuelve eventos y estado de liberación, no un supuesto estado de revisión completa. Reintento idéntico 200, nuevo evento 201, contenido contradictorio para un mismo evento 409. Confirmar con el proveedor el identificador que vincula salida instrumental con atención y cómo distinguir repeticiones; no inferirlo solo por patente o número de línea.
 

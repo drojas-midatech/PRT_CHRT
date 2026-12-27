@@ -9,7 +9,7 @@ Caja ya registra las atenciones en midatech_chrt_v2_pnl y genera el ticket de ki
 - Crear API de asignación que reciba la referencia de atención existente y determine 4x4 con datos de prt_atencion y prt_atencion_detalle.
 - Asignar 4x4 exclusivamente a línea 4 y distribuir 4x2/otros entre las cuatro líneas habilitadas, incluida la línea 4, según menor carga y antigüedad de última asignación.
 - Devolver la línea al sistema de caja, responsable de imprimir y reimprimir el ticket.
-- Mantener control de asignaciones, deduplicación, carga y eventos de salida EUROSYSTEM, sin gestionar revisión completa.
+- Mantener control de asignaciones, deduplicación, carga y eventos de salida SW-MAQUINARIA, sin gestionar revisión completa.
 - Incluir API administrativa para habilitar/deshabilitar líneas, consultar colas y ver la carga de vehículos asignados por línea.
 - Mantener simulador visual aislado, con cuatro líneas, entradas y salidas gráficas y métricas de distribución.
 
@@ -18,7 +18,7 @@ Caja ya registra las atenciones en midatech_chrt_v2_pnl y genera el ticket de ki
 ### New Capabilities
 
 - `asignacion-lineas`: reparto compatible y control de carga.
-- `api-ingresos-tickets`: integración de atenciones existentes con respuesta para el ticket de caja y eventos EUROSYSTEM.
+- `api-ingresos-tickets`: integración de atenciones existentes con respuesta para el ticket de caja y eventos SW-MAQUINARIA.
 - `simulacion-visual`: demostración gráfica aislada del reparto.
 
 ### Modified Capabilities
