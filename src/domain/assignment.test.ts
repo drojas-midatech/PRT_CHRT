@@ -4,8 +4,8 @@ import { chooseLine } from './assignment.js';
 const base = (number: number, load: number, active = true, lastAssigned = 0) => ({ id: number, number, load, active, lastAssigned });
 
 describe('chooseLine', () => {
-  it('reserva la línea 4 para 4x4', () => {
-    expect(chooseLine([base(1, 0), base(4, 99, false)], true)).toBeNull();
+  it('mantiene 4x4 en línea 4 aun en contingencia', () => {
+    expect(chooseLine([base(1, 0), base(4, 99, false)], true)?.number).toBe(4);
   });
   it('usa la línea 4 habilitada para 4x4', () => {
     expect(chooseLine([base(1, 0), base(4, 99, true)], true)?.number).toBe(4);
