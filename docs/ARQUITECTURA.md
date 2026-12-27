@@ -28,7 +28,7 @@ midatech_chrt_v2_pnl               ID_ATENCION + línea + fecha
 - 4x4: únicamente línea 4.
 - 4x2 u otras tracciones: líneas 1, 2, 3 o 4 habilitadas.
 - Se selecciona la línea con menor carga; los empates usan antigüedad y número de línea.
-- Una atención sin línea disponible queda pendiente.
+- Si no hay una línea habilitada, la atención se asigna igualmente a la línea compatible con menor carga y la API devuelve una alerta de contingencia.
 - Un vehículo puede atravesar varias líneas; cada salida se conserva como evento independiente.
 - La salida libera la asignación solamente cuando la línea efectiva coincide con la línea asignada.
 

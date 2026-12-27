@@ -71,13 +71,14 @@ app.post<{ Body: { idAtencion: number } }>('/api/v1/asignaciones', async (reques
     }
     const lines = await lockLines(connection);
     const line = chooseLine(lines, classification.is4x4);
+    const alertRequired = Boolean(line && !line.active);
     const [result] = await connection.query<any>("INSERT INTO ds_asignaciones_linea (al_atencion_id, al_es_4x4, al_linea_atencion_id, al_estado, al_asignada_en) VALUES (?,?,?,?,CASE WHEN ? IS NULL THEN NULL ELSE CURRENT_TIMESTAMP(6) END)", [idAtencion, classification.is4x4, line?.id ?? null, line ? 'asignada' : 'pendiente', line?.id ?? null]);
     if (line) {
       await connection.query('UPDATE ds_lineas_atencion SET la_ultima_asignacion=? WHERE la_id=?', [result.insertId, line.id]);
-      await connection.query('INSERT INTO ds_eventos_control (ec_asignacion_linea_id, ec_linea_atencion_id, ec_actor, ec_tipo, ec_datos) VALUES (?,?,?,?,?)', [result.insertId, line.id, headerValue(request.headers['x-actor']) ?? 'caja', 'asignacion_creada', JSON.stringify({ idAtencion, lineaNumero: line.number })]);
+      await connection.query('INSERT INTO ds_eventos_control (ec_asignacion_linea_id, ec_linea_atencion_id, ec_actor, ec_tipo, ec_datos) VALUES (?,?,?,?,?)', [result.insertId, line.id, headerValue(request.headers['x-actor']) ?? 'caja', alertRequired ? 'asignacion_contingencia' : 'asignacion_creada', JSON.stringify({ idAtencion, lineaNumero: line.number, alerta: alertRequired, motivo: alertRequired ? 'No había líneas habilitadas' : null })]);
     }
     await connection.commit();
-    return reply.code(201).send({ asignacionId: result.insertId, estado: line ? 'asignada' : 'pendiente', lineaNumero: line?.number ?? null, es4x4: classification.is4x4, requiereInstrumental: true });
+    return reply.code(201).send({ asignacionId: result.insertId, estado: line ? 'asignada' : 'pendiente', lineaNumero: line?.number ?? null, es4x4: classification.is4x4, requiereInstrumental: true, alerta: alertRequired, mensajeAlerta: alertRequired ? 'Asignada en contingencia: no había líneas habilitadas' : null });
   } catch (error: any) {
     await connection.rollback();
     return reply.code(error.statusCode ?? 500).send({ code: error.statusCode === 422 ? 'SOURCE_DATA_ERROR' : 'ASSIGNMENT_ERROR', message: error.message });

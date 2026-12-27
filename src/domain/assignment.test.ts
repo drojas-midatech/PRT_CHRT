@@ -16,4 +16,7 @@ describe('chooseLine', () => {
   it('permite que un común use la línea 4 y balancea entre las cuatro', () => {
     expect(chooseLine([base(1, 5), base(2, 5), base(3, 5), base(4, 0)], false)?.number).toBe(4);
   });
+  it('asigna a una línea deshabilitada como contingencia', () => {
+    expect(chooseLine([base(1, 4, false), base(2, 9, false), base(3, 7, false), base(4, 2, false)], false)?.number).toBe(4);
+  });
 });

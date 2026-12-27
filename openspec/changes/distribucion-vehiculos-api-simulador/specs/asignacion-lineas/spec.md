@@ -25,11 +25,11 @@ El sistema SHALL elegir la línea compatible de menor carga pendiente, desempata
 - **THEN** se asigna una a cada línea sin duplicados
 
 ### Requirement: Disponibilidad
-El sistema SHALL dejar pendiente una solicitud sin línea compatible habilitada y asignarla por antigüedad al habilitarse una compatible, conservando las asignaciones anteriores de líneas cerradas.
+El sistema SHALL asignar una solicitud aun cuando no haya una línea compatible habilitada, seleccionando la línea compatible de menor carga aunque esté deshabilitada, y SHALL devolver una alerta de contingencia. No se debe dejar la atención pendiente por falta de habilitación.
 
-#### Scenario: Línea 4 cerrada
+#### Scenario: Línea compatible cerrada
 - **WHEN** solicita asignación un 4x4 con línea 4 cerrada
-- **THEN** se devuelve pendiente sin derivarlo a una línea incompatible
+- **THEN** se asigna a línea 4 y se devuelve una alerta de contingencia
 
 ### Requirement: Liberación de carga
 El sistema SHALL liberar una asignación solo una vez ante una salida instrumental correlacionada o conciliada. Los eventos de otras líneas SHALL conservarse sin liberar ocupaciones ajenas ni cerrar la revisión completa.
