@@ -60,7 +60,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [eventoId, asignacionId, lineaEfectiva, fechaSalida], properties: { eventoId: { type: string }, asignacionId: { type: integer }, lineaEfectiva: { type: integer }, fechaSalida: { type: string, format: date-time }, datos: { type: object } } }
+            schema: { type: object, required: [idAtencion, lineaEfectiva, fechaSalida], properties: { eventoId: { type: string, description: Opcional; si se omite se genera uno determinista }, idAtencion: { type: integer, example: 12501 }, lineaEfectiva: { type: integer }, fechaSalida: { type: string, format: date-time }, datos: { type: object } } }
       responses: { '201': { description: Evento recibido }, '200': { description: Reintento idéntico }, '409': { description: Evento contradictorio } }
   /api/v1/asignaciones/{id}/salidas:
     get:

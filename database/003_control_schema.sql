@@ -29,7 +29,7 @@ CREATE TABLE ds_asignaciones_linea (
  CHECK (al_estado NOT IN ('asignada','liberada') OR al_linea_atencion_id IS NOT NULL),
  CHECK (al_linea_atencion_id IS NULL OR
    (al_es_4x4 = 1 AND al_linea_atencion_id = 4) OR
-   (al_es_4x4 = 0 AND al_linea_atencion_id IN (1,2,3))),
+   (al_es_4x4 = 0 AND al_linea_atencion_id IN (1,2,3,4))),
  INDEX ix_al_carga (al_linea_atencion_id, al_estado)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 

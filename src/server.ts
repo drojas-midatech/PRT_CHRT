@@ -128,29 +128,32 @@ app.patch<{ Params: { numero: string }; Body: { activa: boolean; motivo: string 
   } catch (error) { await connection.rollback(); throw error; } finally { connection.release(); }
 });
 
-app.post<{ Body: { eventoId: string; asignacionId: number; lineaEfectiva: number; fechaSalida: string; datos?: unknown } }>('/api/v1/integraciones/sw-maquinaria/salidas', async (request, reply) => {
+app.post<{ Body: { eventoId?: string; idAtencion: number; lineaEfectiva: number; fechaSalida: string; datos?: unknown } }>('/api/v1/integraciones/sw-maquinaria/salidas', async (request, reply) => {
   if (!requireAuth(request, reply)) return;
   const body = request.body ?? {};
-  if (typeof body.eventoId !== 'string' || !body.eventoId || !Number.isInteger(body.asignacionId) || !Number.isInteger(body.lineaEfectiva) || !body.fechaSalida || Number.isNaN(new Date(body.fechaSalida).getTime())) return reply.code(422).send({ code: 'VALIDATION_ERROR' });
+  if (!Number.isInteger(body.idAtencion) || body.idAtencion <= 0 || !Number.isInteger(body.lineaEfectiva) || !body.fechaSalida || Number.isNaN(new Date(body.fechaSalida).getTime())) return reply.code(422).send({ code: 'VALIDATION_ERROR' });
   const connection = await pool.getConnection();
   try {
     await connection.beginTransaction();
-    const [existing] = await connection.query<any[]>('SELECT es_id id, es_asignacion_linea_id asignacionId, es_linea_efectiva_id lineaEfectiva, es_salida_en fechaSalida FROM ds_eventos_salida WHERE es_origen=? AND es_evento_referencia=? FOR UPDATE', ['SW-MAQUINARIA', body.eventoId]);
+    const [assignmentRows] = await connection.query<any[]>('SELECT al_id, al_linea_atencion_id, al_estado FROM ds_asignaciones_linea WHERE al_atencion_id=? FOR UPDATE', [body.idAtencion]);
+    if (!assignmentRows.length) { await connection.rollback(); return reply.code(404).send({ code: 'ASSIGNMENT_NOT_FOUND' }); }
+    const asignacionId = Number(assignmentRows[0].al_id);
+    const fechaSalida = new Date(body.fechaSalida);
+    const eventoId = body.eventoId || `atencion:${body.idAtencion}:linea:${body.lineaEfectiva}:fecha:${fechaSalida.toISOString()}`;
+    const [existing] = await connection.query<any[]>('SELECT es_id id, es_asignacion_linea_id asignacionId, es_linea_efectiva_id lineaEfectiva, es_salida_en fechaSalida FROM ds_eventos_salida WHERE es_origen=? AND es_evento_referencia=? FOR UPDATE', ['SW-MAQUINARIA', eventoId]);
     if (existing.length) {
-      const same = Number(existing[0].asignacionId) === body.asignacionId && Number(existing[0].lineaEfectiva) === body.lineaEfectiva && new Date(existing[0].fechaSalida).getTime() === new Date(body.fechaSalida).getTime();
+      const same = Number(existing[0].asignacionId) === asignacionId && Number(existing[0].lineaEfectiva) === body.lineaEfectiva && new Date(existing[0].fechaSalida).getTime() === fechaSalida.getTime();
       await connection.rollback();
       if (!same) return reply.code(409).send({ code: 'CONTRADICTORY_EVENT' });
-      return reply.code(200).send({ eventoId: body.eventoId, id: existing[0].id, repetido: true });
+      return reply.code(200).send({ eventoId, idAtencion: body.idAtencion, asignacionId, id: existing[0].id, repetido: true });
     }
-    const [assignmentRows] = await connection.query<any[]>('SELECT al_id, al_linea_atencion_id, al_estado FROM ds_asignaciones_linea WHERE al_id=? FOR UPDATE', [body.asignacionId]);
-    if (!assignmentRows.length) { await connection.rollback(); return reply.code(404).send({ code: 'ASSIGNMENT_NOT_FOUND' }); }
     const [lineRows] = await connection.query<any[]>('SELECT la_id FROM ds_lineas_atencion WHERE la_numero=?', [body.lineaEfectiva]);
     if (!lineRows.length) { await connection.rollback(); return reply.code(422).send({ code: 'LINE_NOT_FOUND' }); }
     const release = Number(assignmentRows[0].al_linea_atencion_id) === Number(lineRows[0].la_id) && assignmentRows[0].al_estado === 'asignada';
-    const [result] = await connection.query<any>('INSERT INTO ds_eventos_salida (es_asignacion_linea_id, es_origen, es_evento_referencia, es_linea_efectiva_id, es_salida_en, es_libera_asignacion, es_datos) VALUES (?,?,?,?,?,?,?)', [body.asignacionId, 'SW-MAQUINARIA', body.eventoId, lineRows[0].la_id, new Date(body.fechaSalida), release ? 1 : 0, body.datos ? JSON.stringify(body.datos) : null]);
-    if (release) await connection.query("UPDATE ds_asignaciones_linea SET al_estado='liberada', al_liberada_en=CURRENT_TIMESTAMP(6) WHERE al_id=? AND al_estado='asignada'", [body.asignacionId]);
+    const [result] = await connection.query<any>('INSERT INTO ds_eventos_salida (es_asignacion_linea_id, es_origen, es_evento_referencia, es_linea_efectiva_id, es_salida_en, es_libera_asignacion, es_datos) VALUES (?,?,?,?,?,?,?)', [asignacionId, 'SW-MAQUINARIA', eventoId, lineRows[0].la_id, fechaSalida, release ? 1 : 0, body.datos ? JSON.stringify(body.datos) : null]);
+    if (release) await connection.query("UPDATE ds_asignaciones_linea SET al_estado='liberada', al_liberada_en=CURRENT_TIMESTAMP(6) WHERE al_id=? AND al_estado='asignada'", [asignacionId]);
     await connection.commit();
-    return reply.code(201).send({ eventoId: body.eventoId, id: result.insertId, asignacionLiberada: release });
+    return reply.code(201).send({ eventoId, idAtencion: body.idAtencion, asignacionId, id: result.insertId, asignacionLiberada: release });
   } catch (error: any) { await connection.rollback(); if (error.code === 'ER_DUP_ENTRY') return reply.code(409).send({ code: 'CONTRADICTORY_EVENT' }); throw error; } finally { connection.release(); }
 });
 

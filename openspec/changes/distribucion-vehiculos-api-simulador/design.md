@@ -32,7 +32,7 @@ MySQL InnoDB: bloquear las cuatro filas de líneas en orden de ID en cada transa
 
 ### SW-MAQUINARIA
 
-POST /api/v1/integraciones/sw-maquinaria/salidas recibe eventoId, asignacionId, lineaEfectiva y fechaSalida. Deduplicar por origen autenticado y eventoId. Se permiten varios eventos por asignación porque el vehículo puede pasar por otras líneas. Un evento coincidente con la asignación instrumental puede liberar esa carga una sola vez; otros eventos se conservan sin liberar ocupaciones ajenas. Una discrepancia exige conciliación operativa antes de liberar la asignación. No cerrar una revisión desde esta API.
+POST /api/v1/integraciones/sw-maquinaria/salidas recibe idAtencion, lineaEfectiva y fechaSalida, con eventoId opcional. La API resuelve al_id mediante al_atencion_id; Evaluador no necesita conocer la clave interna de distribución. Deduplicar por origen autenticado y eventoId (o referencia determinista generada). Se permiten varios eventos por atención porque el vehículo puede pasar por otras líneas. Un evento coincidente con la asignación instrumental puede liberar esa carga una sola vez; otros eventos se conservan sin liberar ocupaciones ajenas. Una discrepancia exige conciliación operativa antes de liberar la asignación. No cerrar una revisión desde esta API.
 
 GET /api/v1/asignaciones/{id}/salidas devuelve eventos y estado de liberación, no un supuesto estado de revisión completa. Reintento idéntico 200, nuevo evento 201, contenido contradictorio para un mismo evento 409. Confirmar con el proveedor el identificador que vincula salida instrumental con atención y cómo distinguir repeticiones; no inferirlo solo por patente o número de línea.
 
