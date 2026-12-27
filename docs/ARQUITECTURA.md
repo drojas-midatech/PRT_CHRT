@@ -30,7 +30,7 @@ midatech_chrt_v2_pnl               ID_ATENCION + línea + fecha
 - Se selecciona la línea con menor carga; los empates usan antigüedad y número de línea.
 - Si no hay una línea habilitada, la atención se asigna igualmente a la línea compatible con menor carga y la API devuelve una alerta de contingencia.
 - Un vehículo puede atravesar varias líneas; cada salida se conserva como evento independiente.
-- La salida libera la asignación solamente cuando la línea efectiva coincide con la línea asignada.
+- La salida confirmada por Evaluador libera la asignación aunque la línea efectiva sea distinta de la línea asignada; se conserva la línea efectiva para trazabilidad.
 
 ## Módulos
 

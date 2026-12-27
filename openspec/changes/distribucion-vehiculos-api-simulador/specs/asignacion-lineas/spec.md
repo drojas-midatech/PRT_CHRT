@@ -32,8 +32,8 @@ El sistema SHALL asignar una solicitud aun cuando no haya una línea compatible 
 - **THEN** se asigna a línea 4 y se devuelve una alerta de contingencia
 
 ### Requirement: Liberación de carga
-El sistema SHALL liberar una asignación solo una vez ante una salida instrumental correlacionada o conciliada. Los eventos de otras líneas SHALL conservarse sin liberar ocupaciones ajenas ni cerrar la revisión completa.
+El sistema SHALL liberar una asignación solo una vez ante una salida correlacionada por atención, aunque la línea efectiva sea distinta de la línea asignada. Los eventos de otras líneas SHALL conservarse y no cerrar la revisión completa.
 
-#### Scenario: Múltiples salidas
-- **WHEN** un vehículo sale de varias líneas y repite el aviso de su salida instrumental
-- **THEN** se conserva el historial y la carga asignada disminuye una sola vez
+#### Scenario: Salida por otra línea
+- **WHEN** un vehículo asignado a una línea sale efectivamente por otra línea
+- **THEN** se conserva la línea efectiva y la carga de la asignación se libera una sola vez

@@ -150,7 +150,9 @@ app.post<{ Body: { eventoId?: string; idAtencion: number; lineaEfectiva: number;
     }
     const [lineRows] = await connection.query<any[]>('SELECT la_id FROM ds_lineas_atencion WHERE la_numero=?', [body.lineaEfectiva]);
     if (!lineRows.length) { await connection.rollback(); return reply.code(422).send({ code: 'LINE_NOT_FOUND' }); }
-    const release = Number(assignmentRows[0].al_linea_atencion_id) === Number(lineRows[0].la_id) && assignmentRows[0].al_estado === 'asignada';
+    // La salida confirmada por Evaluador libera la asignación aunque el vehículo
+    // haya salido por una línea distinta a la inicialmente asignada.
+    const release = assignmentRows[0].al_estado === 'asignada';
     const [result] = await connection.query<any>('INSERT INTO ds_eventos_salida (es_asignacion_linea_id, es_origen, es_evento_referencia, es_linea_efectiva_id, es_salida_en, es_libera_asignacion, es_datos) VALUES (?,?,?,?,?,?,?)', [asignacionId, 'SW-MAQUINARIA', eventoId, lineRows[0].la_id, fechaSalida, release ? 1 : 0, body.datos ? JSON.stringify(body.datos) : null]);
     if (release) await connection.query("UPDATE ds_asignaciones_linea SET al_estado='liberada', al_liberada_en=CURRENT_TIMESTAMP(6) WHERE al_id=? AND al_estado='asignada'", [asignacionId]);
     await connection.commit();

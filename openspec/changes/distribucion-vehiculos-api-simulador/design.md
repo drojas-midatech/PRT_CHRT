@@ -32,7 +32,7 @@ MySQL InnoDB: bloquear las cuatro filas de líneas en orden de ID en cada transa
 
 ### SW-MAQUINARIA
 
-POST /api/v1/integraciones/sw-maquinaria/salidas recibe idAtencion, lineaEfectiva y fechaSalida, con eventoId opcional. La API resuelve al_id mediante al_atencion_id; Evaluador no necesita conocer la clave interna de distribución. Deduplicar por origen autenticado y eventoId (o referencia determinista generada). Se permiten varios eventos por atención porque el vehículo puede pasar por otras líneas. Un evento coincidente con la asignación instrumental puede liberar esa carga una sola vez; otros eventos se conservan sin liberar ocupaciones ajenas. Una discrepancia exige conciliación operativa antes de liberar la asignación. No cerrar una revisión desde esta API.
+POST /api/v1/integraciones/sw-maquinaria/salidas recibe idAtencion, lineaEfectiva y fechaSalida, con eventoId opcional. La API resuelve al_id mediante al_atencion_id; Evaluador no necesita conocer la clave interna de distribución. Deduplicar por origen autenticado y eventoId (o referencia determinista generada). Se permiten varios eventos por atención porque el vehículo puede pasar por otras líneas. La primera salida correlacionada libera la asignación aunque la línea efectiva difiera de la línea asignada; los eventos repetidos se conservan sin disminuir nuevamente la carga. No cerrar una revisión desde esta API.
 
 GET /api/v1/asignaciones/{id}/salidas devuelve eventos y estado de liberación, no un supuesto estado de revisión completa. Reintento idéntico 200, nuevo evento 201, contenido contradictorio para un mismo evento 409. Confirmar con el proveedor el identificador que vincula salida instrumental con atención y cómo distinguir repeticiones; no inferirlo solo por patente o número de línea.
 
@@ -43,7 +43,7 @@ Módulo web con cuatro líneas, vehículos diferenciados 4x4, colas y métricas 
 ## Risks / Trade-offs
 
 - Detalles contradictorios → rechazar datos ambiguos antes de consolidar por atención.
-- Eventos de múltiples líneas → exigir correlación de la asignación instrumental para liberar carga.
+- Eventos de múltiples líneas → exigir correlación por atención para liberar carga, sin exigir coincidencia de línea efectiva.
 - Cuenta con permisos solo de consulta → verificar permisos efectivos y usar credencial de escritura autorizada para dist.
 - SQL anterior demasiado amplio → sustituido antes de ejecución; no ejecutar versiones previas de 13 tablas.
 

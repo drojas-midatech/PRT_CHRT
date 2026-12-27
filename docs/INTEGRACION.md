@@ -44,7 +44,7 @@ x-api-key: <DIST_API_KEY>
 }
 ```
 
-`eventoId` es opcional. Si se omite, la API genera una referencia determinista. Una repetición idéntica devuelve `200`; el mismo evento con datos diferentes devuelve `409`. La API no cierra la revisión completa ni sustituye la decisión del operador de Evaluación.
+`eventoId` es opcional. Si se omite, la API genera una referencia determinista. Una repetición idéntica devuelve `200`; el mismo evento con datos diferentes devuelve `409`. La salida libera la asignación aunque `lineaEfectiva` sea distinta de la línea asignada inicialmente, porque el vehículo puede entrar por una línea y salir por otra. La API no cierra la revisión completa ni sustituye la decisión del operador de Evaluación.
 
 ## Desactivación segura
 
@@ -52,4 +52,4 @@ Detener las llamadas nuevas de Caja, conservar las filas de asignación y permit
 
 ## SW-MAQUINARIA: contrato pendiente de confirmación
 
-El módulo Evaluador llama `POST /api/v1/integraciones/sw-maquinaria/salidas` con `{idAtencion, lineaEfectiva, fechaSalida, eventoId?, datos?}`. La API busca la asignación por `ID_ATENCION`; Evaluador no necesita conocer `asignacionId`. `eventoId` es opcional y, si se omite, se genera de forma determinista. Un evento repetido idéntico devuelve 200; el mismo identificador con contenido distinto devuelve 409. Los eventos de otras líneas se conservan y no liberan la carga asignada a otra línea.
+El módulo Evaluador llama `POST /api/v1/integraciones/sw-maquinaria/salidas` con `{idAtencion, lineaEfectiva, fechaSalida, eventoId?, datos?}`. La API busca la asignación por `ID_ATENCION`; Evaluador no necesita conocer `asignacionId`. `eventoId` es opcional y, si se omite, se genera de forma determinista. Un evento repetido idéntico devuelve 200; el mismo identificador con contenido distinto devuelve 409. La primera salida correlacionada libera la asignación aunque la línea efectiva sea distinta; las demás salidas se conservan como historial.

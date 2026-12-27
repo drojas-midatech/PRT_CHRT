@@ -18,7 +18,7 @@
 
 - [ ] 3.1 Confirmar formato y correlación del evento instrumental con el proveedor; entregar mapeo de atención/asignación y ejemplo anonimizado.
 - [x] 3.2 Implementar recepción y consulta de múltiples eventos; verificar reintentos, contenido contradictorio y varias líneas por atención. Implementado con deduplicación por SW-MAQUINARIA/eventoId y 409 contradictorio.
-- [x] 3.3 Implementar liberación y conciliación de carga con auditoría; verificar liberación única y protección de asignaciones ajenas sin cierre de revisión. La carga solo se libera si la línea efectiva coincide con la asignación; el historial conserva otras líneas.
+- [x] 3.3 Implementar liberación y conciliación de carga con auditoría; verificar liberación única y protección de asignaciones ajenas sin cierre de revisión. La primera salida correlacionada libera la carga aunque la línea efectiva difiera; el historial conserva todas las líneas.
 
 ## 4. Simulador
 
