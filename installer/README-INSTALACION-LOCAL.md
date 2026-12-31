@@ -9,6 +9,8 @@
 
 ## Instalación
 
+También puede ejecutar `powershell -ExecutionPolicy Bypass -File installer/install-local.ps1` desde la raíz del proyecto.
+
 1. Copiar `.env.local.example` a `.env`.
 2. Completar `MYSQL_PASSWORD` con la clave local de `midatech_dist_cons`.
 3. Ejecutar en Workbench los scripts `database/001` a `database/007` según el estado del servidor.
