@@ -12,6 +12,11 @@ paths:
     get:
       security: []
       responses: { '200': { description: Servicio disponible } }
+  /monitor:
+    get:
+      security: []
+      summary: Monitor visual de colas y carga
+      responses: { '200': { description: Página web del monitor } }
   /api/v1/asignaciones:
     post:
       summary: Solicita o recupera la línea para una atención de Caja

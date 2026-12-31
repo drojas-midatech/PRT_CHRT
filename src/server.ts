@@ -53,6 +53,7 @@ async function assignPending(connection: mysql.PoolConnection, actor: string): P
 
 app.get('/health', async () => ({ status: 'ok' }));
 app.get('/simulador', async (_request, reply) => reply.type('text/html; charset=utf-8').send(await readFile(new URL('../simulator/index.html', import.meta.url), 'utf8')));
+app.get('/monitor', async (_request, reply) => reply.type('text/html; charset=utf-8').send(await readFile(new URL('../monitor/index.html', import.meta.url), 'utf8')));
 
 app.post<{ Body: { idAtencion: number } }>('/api/v1/asignaciones', async (request, reply) => {
   if (!requireAuth(request, reply)) return;

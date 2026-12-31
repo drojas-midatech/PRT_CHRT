@@ -40,6 +40,7 @@ midatech_chrt_v2_pnl               ID_ATENCION + línea + fecha
 | `src/domain/assignment.ts` | Calcula la línea compatible por carga. |
 | `src/server.ts` | Expone API REST, transacciones, idempotencia y auditoría. |
 | `simulator/index.html` | Simulación visual aislada, sin escrituras reales. |
+| `monitor/index.html` | Monitor operativo de solo lectura conectado a las colas de la API. |
 | `database/*.sql` | Creación, inspección y migraciones del esquema de control. |
 
 ## API principal
@@ -53,6 +54,7 @@ PATCH /api/v1/lineas/{numero}
 POST  /api/v1/integraciones/sw-maquinaria/salidas
 GET   /api/v1/asignaciones/{id}/salidas
 GET   /simulador
+GET   /monitor
 ```
 
 ## Seguridad y límites
